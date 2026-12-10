@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_30_075650) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_095953) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -59,11 +59,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_075650) do
     t.index ["device_id", "integration_id"], name: "index_devices_integrations_on_device_id_and_integration_id", unique: true
   end
 
+  create_table "document_statistics", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "source", null: false
+    t.string "mime_type", null: false
+    t.string "level"
+    t.string "container"
+  end
+
   create_table "documents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "last_signed_at", null: false
     t.json "parameters"
     t.datetime "updated_at", null: false
+    t.uuid "document_statistic_id"
+    t.index ["document_statistic_id"], name: "index_documents_on_document_statistic_id"
   end
 
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -162,6 +172,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_075650) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "signature_statistics", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "document_statistic_id", null: false
+    t.datetime "created_at", null: false
+    t.string "level"
+    t.index ["document_statistic_id"], name: "index_signature_statistics_on_document_statistic_id"
+  end
+
   create_table "tokens", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "expires_at", null: false
@@ -174,4 +191,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_075650) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "documents", "document_statistics"
+  add_foreign_key "signature_statistics", "document_statistics"
 end

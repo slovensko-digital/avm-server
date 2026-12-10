@@ -41,6 +41,24 @@ bundle esec rails s
   - Nastavený ENV `SECRET_KEY_BASE`
   - Nastavený ENV `RAILS_ENV=production`
 
+### Štatistiky používania
+
+Server eviduje anonymné štatistiky používania, ktoré zostávajú aj po zmazaní dokumentov:
+
+- `document_statistics` – riadok za každý nahratý dokument: čas, zdroj (`app` – aplikácia Autogram v mobile, `browser` – prehliadač, napríklad rozšírenie Autogram, `other` – iný klient), typ dokumentu a požadovaná úroveň podpisu a kontajner.
+- `signature_statistics` – riadok za každý podpis: čas, úroveň podpisu a nahratie, ku ktorému patrí.
+
+Neobsahujú obsah ani názvy dokumentov, nič o podpisujúcom a po zmazaní dokumentu ich s ním nič nespája.
+
+Odporúčané práva pre používateľa databázy, cez ktorého ich číta napríklad Metabase:
+
+```sql
+GRANT SELECT ON document_statistics, signature_statistics TO metabase;
+GRANT SELECT (created_at, platform) ON devices TO metabase;
+GRANT SELECT (created_at, platform, display_name) ON integrations TO metabase;
+```
+
+`devices.display_name` je názov telefónu, preto ho Metabase nevidí. Tabuľka `devices` obsahuje len telefóny spárované s integráciou.
 
 ## Architektúra riešenia
 
