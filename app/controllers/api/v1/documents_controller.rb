@@ -33,6 +33,7 @@ class Api::V1::DocumentsController < ApplicationController
     unless @document.save
       render json: @document.errors, status: :unprocessable_entity
     else
+      UsageStatistics.record_upload(@document, user_agent: request.user_agent, mime_type: mimetype)
       response.set_header('Last-Modified', @document.last_signed_at + 1.seconds)
     end
   end
@@ -57,6 +58,7 @@ class Api::V1::DocumentsController < ApplicationController
   # POST /documents/1/sign
   def sign
     @signer = @document.sign(@key, sign_params[:data_to_sign_structure], sign_params[:signed_data])
+    UsageStatistics.record_signature(@document) if @signer
     render json: @document.errors, status: :unprocessable_entity unless @signer
 
     @document = Document.find(params[:id])
