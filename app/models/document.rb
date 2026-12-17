@@ -1,5 +1,6 @@
 class Document < ApplicationRecord
   has_one_attached :encrypted_content
+  belongs_to :document_statistic, optional: true
   attr_accessor :decrypted_content
 
   before_create :set_last_signed_at
